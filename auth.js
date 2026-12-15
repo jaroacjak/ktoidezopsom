@@ -16,7 +16,6 @@ import {
     get
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
-
 // ======================================================
 // FIREBASE KONFIGURÁCIA
 // ======================================================
@@ -32,7 +31,6 @@ const firebaseConfig = {
     measurementId: "G-Z8YC2L3RK7"
 };
 
-
 // ======================================================
 // FIREBASE
 // ======================================================
@@ -41,18 +39,19 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
+// ======================================================
+// POMOCNÉ FUNKCIE
+// ======================================================
 
-// ======================================================
-// SPRÁVY
-// ======================================================
+function normalizeUsername(username) {
+    return String(username || "").trim().toLowerCase();
+}
 
 function showError(message) {
     const error = document.getElementById("errorMessage");
     const success = document.getElementById("successMessage");
 
-    if (success) {
-        success.style.display = "none";
-    }
+    if (success) success.style.display = "none";
 
     if (error) {
         error.textContent = message;
@@ -62,21 +61,17 @@ function showError(message) {
     }
 }
 
-
 function showSuccess(message) {
     const error = document.getElementById("errorMessage");
     const success = document.getElementById("successMessage");
 
-    if (error) {
-        error.style.display = "none";
-    }
+    if (error) error.style.display = "none";
 
     if (success) {
         success.textContent = message;
         success.style.display = "block";
     }
 }
-
 
 function setLoading(loading) {
     const button = document.querySelector(
@@ -96,7 +91,6 @@ function setLoading(loading) {
     }
 }
 
-
 // ======================================================
 // FIREBASE CHYBY
 // ======================================================
@@ -104,12 +98,9 @@ function setLoading(loading) {
 function firebaseError(error) {
     console.error("Firebase chyba:", error);
 
-    if (!error) {
-        return "Nastala neznáma chyba.";
-    }
+    if (!error) return "Nastala neznáma chyba.";
 
     switch (error.code) {
-
         case "auth/email-already-in-use":
             return "Tento e-mail už má vytvorený účet.";
 
@@ -155,6 +146,25 @@ function firebaseError(error) {
     }
 }
 
+// ======================================================
+// NAČÍTANIE POUŽÍVATEĽOV
+// ======================================================
+
+async function getUsers() {
+    const snapshot = await get(ref(db, "users"));
+    return snapshot.exists() ? snapshot.val() : {};
+}
+
+async function findUserByUsername(username) {
+    const users = await getUsers();
+    const normalized = normalizeUsername(username);
+
+    return Object.values(users).find(user =>
+        user &&
+        user.username &&
+        normalizeUsername(user.username) === normalized
+    ) || null;
+}
 
 // ======================================================
 // REGISTRÁCIA
@@ -163,458 +173,213 @@ function firebaseError(error) {
 const registerForm = document.getElementById("registerForm");
 
 if (registerForm) {
-
-    registerForm.addEventListener("submit", async function(event) {
-
+    registerForm.addEventListener("submit", async event => {
         event.preventDefault();
 
-        const name =
-            document.getElementById("name")?.value.trim() || "";
-
-        const username =
-            document.getElementById("username")?.value.trim() || "";
-
-        const email =
-            document.getElementById("email")?.value.trim() || "";
-
-        const password =
-            document.getElementById("password")?.value || "";
-
-        const passwordRepeat =
-            document.getElementById("passwordRepeat")?.value || "";
-
+        const name = document.getElementById("name")?.value.trim() || "";
+        const username = document.getElementById("username")?.value.trim() || "";
+        const email = document.getElementById("email")?.value.trim() || "";
+        const password = document.getElementById("password")?.value || "";
+        const passwordRepeat = document.getElementById("passwordRepeat")?.value || "";
 
         showSuccess("");
 
-        const error = document.getElementById("errorMessage");
-
-        if (error) {
-            error.style.display = "none";
-        }
-
-
-        // Kontrola mena
-        if (!name) {
-            showError("Zadajte meno a priezvisko.");
-            return;
-        }
-
-
-        // Kontrola username
-        if (!username) {
-            showError("Zadajte používateľské meno.");
-            return;
-        }
-
+        if (!name) return showError("Zadajte meno a priezvisko.");
+        if (!username) return showError("Zadajte používateľské meno.");
         if (username.length < 3) {
-            showError(
-                "Používateľské meno musí mať aspoň 3 znaky."
-            );
-            return;
+            return showError("Používateľské meno musí mať aspoň 3 znaky.");
         }
-
-
-        // Kontrola e-mailu
-        if (!email) {
-            showError("Zadajte e-mail.");
-            return;
+        if (!email) return showError("Zadajte e-mail.");
+        if (!password || password.length < 6) {
+            return showError("Heslo musí mať aspoň 6 znakov.");
         }
-
-
-        // Kontrola hesla
-        if (password.length < 6) {
-            showError(
-                "Heslo musí mať aspoň 6 znakov."
-            );
-            return;
-        }
-
-
-        // Kontrola hesiel
         if (password !== passwordRepeat) {
-            showError("Heslá sa nezhodujú.");
-            return;
+            return showError("Heslá sa nezhodujú.");
         }
-
 
         setLoading(true);
 
-
         try {
+            // Kontrola používateľského mena
+            const existingUser = await findUserByUsername(username);
 
-            // ==================================================
-            // KONTROLA POUŽÍVATEĽSKÉHO MENA
-            // ==================================================
-
-            const usersSnapshot =
-                await get(ref(db, "users"));
-
-            if (usersSnapshot.exists()) {
-
-                const users =
-                    usersSnapshot.val();
-
-                const usernameExists =
-                    Object.values(users).some(user =>
-                        user &&
-                        user.username &&
-                        user.username.toLowerCase() ===
-                        username.toLowerCase()
-                    );
-
-                if (usernameExists) {
-
-                    showError(
-                        "Toto používateľské meno už niekto používa."
-                    );
-
-                    return;
-                }
+            if (existingUser) {
+                showError("Toto používateľské meno už niekto používa.");
+                return;
             }
 
-
-            // ==================================================
-            // VYTVORENIE ÚČTU
-            // ==================================================
-
-            const userCredential =
-                await createUserWithEmailAndPassword(
-                    auth,
-                    email,
-                    password
-                );
-
-            const user =
-                userCredential.user;
-
-
-            // ==================================================
-            // PROFIL POUŽÍVATEĽA
-            // ==================================================
-
-            const userData = {
-                uid: user.uid,
-                name: name,
-                username: username,
-                email: email,
-                role: "user",
-                createdAt: new Date().toISOString()
-            };
-
-
-            await set(
-                ref(db, "users/" + user.uid),
-                userData
-            );
-
-
-            // ==================================================
-            // HOTOVO
-            // ==================================================
-
-            showSuccess(
-                "Účet bol úspešne vytvorený."
-            );
-
-
-            setTimeout(() => {
-                window.location.href = "app.html";
-            }, 700);
-
-
-        } catch (error) {
-
-            console.error(
-                "Registrácia zlyhala:",
-                error
-            );
-
-            showError(
-                firebaseError(error)
-            );
-
-        } finally {
-
-            setLoading(false);
-
-        }
-
-    });
-}
-
-
-// ======================================================
-// PRIHLÁSENIE
-// ======================================================
-
-const loginForm =
-    document.getElementById("loginForm");
-
-if (loginForm) {
-
-    loginForm.addEventListener("submit", async function(event) {
-
-        event.preventDefault();
-
-        const login =
-            document.getElementById("login")?.value.trim() || "";
-
-        const password =
-            document.getElementById("password")?.value || "";
-
-
-        if (!login) {
-            showError(
-                "Zadajte používateľské meno alebo e-mail."
-            );
-            return;
-        }
-
-
-        if (!password) {
-            showError("Zadajte heslo.");
-            return;
-        }
-
-
-        setLoading(true);
-
-
-        try {
-
-            let email = login;
-
-
-            // Prihlásenie cez username
-            if (!login.includes("@")) {
-
-                const usersSnapshot =
-                    await get(ref(db, "users"));
-
-                if (!usersSnapshot.exists()) {
-                    showError(
-                        "Používateľ s týmto menom neexistuje."
-                    );
-                    return;
-                }
-
-
-                const users =
-                    usersSnapshot.val();
-
-
-                const foundUser =
-                    Object.values(users).find(user =>
-                        user &&
-                        user.username &&
-                        user.username.toLowerCase() ===
-                        login.toLowerCase()
-                    );
-
-
-                if (!foundUser || !foundUser.email) {
-                    showError(
-                        "Používateľ s týmto menom neexistuje."
-                    );
-                    return;
-                }
-
-
-                email = foundUser.email;
-            }
-
-
-            // Firebase login
-            await signInWithEmailAndPassword(
+            // Vytvorenie účtu
+            const userCredential = await createUserWithEmailAndPassword(
                 auth,
                 email,
                 password
             );
 
+            const user = userCredential.user;
 
-            window.location.href = "app.html";
+            // Uloženie profilu
+            const userData = {
+                uid: user.uid,
+                name,
+                username,
+                email,
+                role: "user",
+                createdAt: new Date().toISOString()
+            };
 
+            await set(ref(db, "users/" + user.uid), userData);
+
+            showSuccess("Účet bol úspešne vytvorený.");
+
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 700);
 
         } catch (error) {
-
-            console.error(
-                "Prihlásenie zlyhalo:",
-                error
-            );
-
-            showError(
-                firebaseError(error)
-            );
-
+            showError(firebaseError(error));
         } finally {
-
             setLoading(false);
-
         }
-
     });
 }
 
+// ======================================================
+// PRIHLÁSENIE
+// ======================================================
+
+const loginForm = document.getElementById("loginForm");
+
+if (loginForm) {
+    loginForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const login = document.getElementById("login")?.value.trim() || "";
+        const password = document.getElementById("password")?.value || "";
+
+        if (!login) return showError("Zadajte používateľské meno alebo e-mail.");
+        if (!password) return showError("Zadajte heslo.");
+
+        setLoading(true);
+
+        try {
+            let email = login;
+
+            // Prihlásenie používateľským menom
+            if (!login.includes("@")) {
+                const foundUser = await findUserByUsername(login);
+
+                if (!foundUser || !foundUser.email) {
+                    showError("Používateľ s týmto menom neexistuje.");
+                    return;
+                }
+
+                email = foundUser.email;
+            }
+
+            // Firebase prihlásenie
+            await signInWithEmailAndPassword(auth, email, password);
+
+            window.location.href = "index.html";
+
+        } catch (error) {
+            showError(firebaseError(error));
+        } finally {
+            setLoading(false);
+        }
+    });
+}
 
 // ======================================================
 // ZABUDNUTÉ HESLO
 // ======================================================
 
-const forgotPassword =
-    document.getElementById("forgotPassword");
+const forgotPassword = document.getElementById("forgotPassword");
 
 if (forgotPassword) {
+    forgotPassword.addEventListener("click", async () => {
+        const login = document.getElementById("login")?.value.trim() || "";
 
-    forgotPassword.addEventListener(
-        "click",
-        async function() {
+        if (!login) {
+            showError("Najskôr zadajte svoj e-mail alebo používateľské meno.");
+            return;
+        }
 
-            const login =
-                document.getElementById("login")?.value.trim() || "";
-
-
-            if (!login) {
-                showError(
-                    "Najskôr zadajte svoj e-mail alebo používateľské meno."
-                );
-                return;
-            }
-
-
+        try {
             let email = login;
 
+            if (!login.includes("@")) {
+                const foundUser = await findUserByUsername(login);
 
-            try {
-
-                if (!login.includes("@")) {
-
-                    const usersSnapshot =
-                        await get(ref(db, "users"));
-
-
-                    if (!usersSnapshot.exists()) {
-                        showError(
-                            "Používateľ nebol nájdený."
-                        );
-                        return;
-                    }
-
-
-                    const users =
-                        usersSnapshot.val();
-
-
-                    const foundUser =
-                        Object.values(users).find(user =>
-                            user &&
-                            user.username &&
-                            user.username.toLowerCase() ===
-                            login.toLowerCase()
-                        );
-
-
-                    if (!foundUser || !foundUser.email) {
-                        showError(
-                            "Používateľ nebol nájdený."
-                        );
-                        return;
-                    }
-
-
-                    email = foundUser.email;
+                if (!foundUser || !foundUser.email) {
+                    showError("Používateľ nebol nájdený.");
+                    return;
                 }
 
-
-                await sendPasswordResetEmail(
-                    auth,
-                    email
-                );
-
-
-                showSuccess(
-                    "Na váš e-mail bol odoslaný odkaz na obnovenie hesla."
-                );
-
-
-            } catch (error) {
-
-                console.error(
-                    "Obnovenie hesla zlyhalo:",
-                    error
-                );
-
-                showError(
-                    firebaseError(error)
-                );
-
+                email = foundUser.email;
             }
 
-        }
-    );
-}
+            await sendPasswordResetEmail(auth, email);
 
+            showSuccess("Na váš e-mail bol odoslaný odkaz na obnovenie hesla.");
+
+        } catch (error) {
+            showError(firebaseError(error));
+        }
+    });
+}
 
 // ======================================================
 // ODHLÁSENIE
 // ======================================================
 
-const logoutButton =
-    document.getElementById("logoutBtn");
+const logoutButton = document.getElementById("logoutBtn");
 
 if (logoutButton) {
+    logoutButton.addEventListener("click", async () => {
+        try {
+            await signOut(auth);
+            window.location.href = "login.html";
+        } catch (error) {
+            showError(firebaseError(error));
+        }
+    });
+}
 
-    logoutButton.addEventListener(
-        "click",
-        async function() {
+// ======================================================
+// OCHRANA STRÁNOK
+// ======================================================
 
+const currentPage = window.location.pathname.split("/").pop();
+
+const protectedPages = [
+    "index.html",
+    "admin.html",
+    "app.html"
+];
+
+if (protectedPages.includes(currentPage)) {
+    onAuthStateChanged(auth, async user => {
+        if (!user) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        if (currentPage === "admin.html") {
             try {
+                const roleSnapshot = await get(
+                    ref(db, "users/" + user.uid + "/role")
+                );
 
-                await signOut(auth);
-
-                window.location.href =
-                    "login.html";
-
+                if (!roleSnapshot.exists() || roleSnapshot.val() !== "admin") {
+                    window.location.href = "index.html";
+                }
             } catch (error) {
-
-                console.error(
-                    "Odhlásenie zlyhalo:",
-                    error
-                );
-
-                showError(
-                    firebaseError(error)
-                );
-
+                console.error("Kontrola administrátora zlyhala:", error);
+                window.location.href = "index.html";
             }
-
         }
-    );
+    });
 }
-
-
-// ======================================================
-// OCHRANA APP.HTML
-// ======================================================
-
-const isAppPage =
-    window.location.pathname.endsWith("app.html");
-
-if (isAppPage) {
-
-    onAuthStateChanged(
-        auth,
-        function(user) {
-
-            if (!user) {
-                window.location.href =
-                    "login.html";
-            }
-
-        }
-    );
-
-}
-
 
 // ======================================================
 // EXPORT
@@ -623,5 +388,8 @@ if (isAppPage) {
 export {
     auth,
     db,
-    firebaseError
+    firebaseError,
+    showError,
+    showSuccess,
+    signOut
 };
