@@ -10,83 +10,90 @@
 body{background:#f3f4f6}
 .card{background:white;border-radius:14px;padding:17px;border:1px solid #e5e7eb;box-shadow:0 2px 8px #0000000a}
 button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 </style>
 </head>
 <body class="min-h-screen p-4 sm:p-6">
 <div class="max-w-2xl mx-auto space-y-5">
 
 <header class="card">
-<div class="flex justify-between items-center gap-3">
-<div>
-<h1 class="text-2xl font-bold text-indigo-700">🐕 Kto ide so psom?</h1>
-<p class="text-sm text-gray-500">Rozpis venčení a prehľad pre venčiarov</p>
-</div>
-<button id="logoutBtn" class="bg-red-500 text-white rounded-lg px-3 py-2 text-sm">Odhlásiť</button>
-</div>
-<div class="mt-4 text-sm">
-<div id="userDisplay" class="font-semibold">Načítavam používateľa...</div>
-<div id="mappedNameDisplay" class="text-indigo-600"></div>
-</div>
+  <div class="flex justify-between items-center gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-indigo-700">🐕 Kto ide so psom?</h1>
+      <p class="text-sm text-gray-500">Rozpis venčení a prehľad pre venčiarov</p>
+    </div>
+    <button id="logoutBtn" class="bg-red-500 text-white rounded-lg px-3 py-2 text-sm">Odhlásiť</button>
+  </div>
+  <div class="mt-4 text-sm">
+    <div id="userDisplay" class="font-semibold">Načítavam používateľa...</div>
+    <div id="mappedNameDisplay" class="text-indigo-600"></div>
+  </div>
 </header>
 
 <section class="card space-y-3">
-<h2 class="font-bold text-lg">📅 Moje venčenia</h2>
-<div class="grid sm:grid-cols-2 gap-3">
-<div>
-<label class="text-sm font-semibold">Mesto alebo obec</label>
-<select id="cityFilter" class="w-full border rounded-lg p-2 mt-1">
-<option value="">Všetky obce</option>
-</select>
-</div>
-<div>
-<label class="text-sm font-semibold">Dátum</label>
-<input type="date" id="datePicker" class="w-full border rounded-lg p-2 mt-1">
-</div>
-</div>
-<button id="todayBtn" class="bg-indigo-600 text-white rounded-lg px-4 py-2 text-sm">Dnes</button>
+  <h2 class="font-bold text-lg">📅 Moje venčenia</h2>
+  <div class="grid sm:grid-cols-2 gap-3">
+    <div>
+      <label class="text-sm font-semibold" for="cityFilter">Mesto alebo obec</label>
+      <select id="cityFilter" class="w-full border rounded-lg p-2 mt-1">
+        <option value="">Všetky obce</option>
+      </select>
+    </div>
+    <div>
+      <label class="text-sm font-semibold" for="datePicker">Dátum</label>
+      <input type="date" id="datePicker" class="w-full border rounded-lg p-2 mt-1">
+    </div>
+  </div>
+  <button id="todayBtn" class="bg-indigo-600 text-white rounded-lg px-4 py-2 text-sm">Dnes</button>
 </section>
 
 <section class="card space-y-3">
-<div class="flex justify-between items-center gap-2">
-<h2 class="font-bold text-lg">📷 QR kód venčenia</h2>
-<button id="scanBtn" class="bg-indigo-600 text-white rounded-lg px-3 py-2 text-sm">Skenovať QR</button>
-</div>
-<p class="text-sm text-gray-500">Naskenuj kód svojho venčenia. Ak QR kód nemáš, administrátor môže venčenie spustiť za teba.</p>
-<div id="reader" class="max-w-sm mx-auto"></div>
-<p id="scanMessage" class="text-sm text-center"></p>
+  <div class="flex justify-between items-center gap-2">
+    <h2 class="font-bold text-lg">📷 QR kód venčenia</h2>
+    <button id="scanBtn" class="bg-indigo-600 text-white rounded-lg px-3 py-2 text-sm">Skenovať QR</button>
+  </div>
+  <p class="text-sm text-gray-500">
+    Naskenuj QR kód svojho venčenia. Ak QR kód nemáš, administrátor môže venčenie spustiť za teba.
+  </p>
+  <div id="reader" class="max-w-sm mx-auto"></div>
+  <p id="scanMessage" class="text-sm text-center"></p>
 </section>
 
 <section class="card">
-<h2 class="font-bold text-lg mb-3">🐾 Rozpis na vybraný deň</h2>
-<div id="myWalksList" class="space-y-3">
-<p class="text-gray-500 text-center">Načítavam rozpis...</p>
-</div>
+  <h2 class="font-bold text-lg mb-3">🐾 Rozpis na vybraný deň</h2>
+  <div id="myWalksList" class="space-y-3">
+    <p class="text-gray-500 text-center">Načítavam rozpis...</p>
+  </div>
 </section>
 
 <section class="card">
-<div class="flex justify-between items-center gap-2 mb-3">
-<h2 class="font-bold text-lg">🌅 Zajtrajší rozpis</h2>
-<button id="tomorrowBtn" class="text-sm bg-indigo-100 text-indigo-700 rounded-lg px-3 py-2">Zobraziť</button>
-</div>
-<div id="tomorrowList" class="space-y-3 hidden"></div>
+  <div class="flex justify-between items-center gap-2 mb-3">
+    <h2 class="font-bold text-lg">🌅 Zajtrajší rozpis</h2>
+    <button id="tomorrowBtn" class="text-sm bg-indigo-100 text-indigo-700 rounded-lg px-3 py-2">Zobraziť</button>
+  </div>
+  <div id="tomorrowList" class="space-y-3 hidden"></div>
 </section>
 
 </div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {getDatabase,ref,onValue,get,update} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import {
+  getAuth,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {
+  getDatabase,ref,onValue,get,update
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 const firebaseConfig={
-apiKey:"AIzaSyBiXQt7bHPI15wp4krGq-WzP7BfsSvaEE",
-authDomain:"ktoidezopsom.firebaseapp.com",
-databaseURL:"https://ktoidezopsom-default-rtdb.firebaseio.com",
-projectId:"ktoidezopsom",
-storageBucket:"ktoidezopsom.firebasestorage.app",
-messagingSenderId:"354613832067",
-appId:"1:354613832067:web:ddf12b03ed6b4a61d8aeb6",
-measurementId:"G-Z8YC2L3RK7"
+  apiKey:"AIzaSyBiXQt7bHPI15wp4krGq-WzP7BfsSvaEE",
+  authDomain:"ktoidezopsom.firebaseapp.com",
+  databaseURL:"https://ktoidezopsom-default-rtdb.firebaseio.com",
+  projectId:"ktoidezopsom",
+  storageBucket:"ktoidezopsom.firebasestorage.app",
+  messagingSenderId:"354613832067",
+  appId:"1:354613832067:web:ddf12b03ed6b4a61d8aeb6",
+  measurementId:"G-Z8YC2L3RK7"
 };
 
 const app=initializeApp(firebaseConfig);
@@ -99,189 +106,394 @@ let identities={};
 let walks={};
 let scanner=null;
 let scannerRunning=false;
+let walksLoaded=false;
+let identitiesLoaded=false;
 
 const $=id=>document.getElementById(id);
 const dateInput=$("datePicker");
 
 function dateString(date=new Date()){
-const y=date.getFullYear();
-const m=String(date.getMonth()+1).padStart(2,"0");
-const d=String(date.getDate()).padStart(2,"0");
-return `${y}-${m}-${d}`;
+  const y=date.getFullYear();
+  const m=String(date.getMonth()+1).padStart(2,"0");
+  const d=String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
 }
-function escapeHtml(value=""){
-return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function namesForUser(){
-const email=(currentUser?.email||"").toLowerCase();
-let names=[];
-Object.values(identities).forEach(rule=>{
-if(rule.emailMatch&&email.includes(rule.emailMatch.toLowerCase())){
-names=names.concat(rule.mappedNames||[]);
-}
-});
-if(!names.length&&profile.username)names.push(profile.username);
-if(!names.length&&profile.name)names.push(profile.name);
-if(!names.length)names.push(email.split("@")[0]);
-return [...new Set(names.map(x=>String(x).toLowerCase()))];
-}
-function isMine(walk){
-const names=namesForUser();
-const person=String(walk.person||"").toLowerCase();
-const substitute=String(walk.substitute||"").toLowerCase();
-if(walk.status==="substituted")return names.some(n=>substitute.includes(n));
-return names.some(n=>person.includes(n));
-}
-function formatDate(value){
-return new Date(value).toLocaleString("sk-SK",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
-}
-function duration(start,end=Date.now()){
-const minutes=Math.max(0,Math.floor((end-start)/60000));
-return `${Math.floor(minutes/60)} h ${minutes%60} min`;
-}
-function getWalkDate(w){
-return String(w.dateTime||"").substring(0,10);
-}
-function getSortedWalks(){
-return Object.entries(walks).map(([id,w])=>({id,...w})).sort((a,b)=>String(a.dateTime).localeCompare(String(b.dateTime)));
-}
-function fillCities(){
-const select=$("cityFilter");
-const previous=select.value;
-const cities=[...new Set(getSortedWalks().map(w=>w.city).filter(Boolean))].sort();
-select.innerHTML='<option value="">Všetky obce</option>'+cities.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-if(cities.includes(previous))select.value=previous;
-else if(profile.city&&cities.includes(profile.city))select.value=profile.city;
-}
-function walkCard(w){
-const started=!!w.startedAt;
-const finished=!!w.finishedAt;
-let status="";
-if(finished)status=`<div class="mt-2 text-green-700 text-sm font-semibold">✓ Ukončené · Trvanie: ${duration(w.startedAt,w.finishedAt)}</div>`;
-else if(started)status=`<div class="mt-2 text-emerald-700 text-sm font-semibold">🟢 Venčenie prebieha · <span data-timer="${w.startedAt}">${duration(w.startedAt)}</span></div>`;
-else status='<div class="mt-2 text-gray-500 text-sm">Čaká na začiatok venčenia</div>';
 
-let substitute="";
-if(w.status==="substituted"){
-substitute=`<p class="mt-2 text-sm text-emerald-700">🤝 Supluješ za: ${escapeHtml(w.person)}</p>`;
-}else if(!finished){
-substitute=`
-<div class="mt-3 border-t pt-3">
-<label class="text-xs font-semibold">Nemôžeš ísť? Meno náhradníka:</label>
-<div class="flex gap-2 mt-1">
-<input id="sub-${w.id}" class="min-w-0 flex-1 border rounded p-2 text-sm" placeholder="Meno náhradníka">
-<button data-sub="${w.id}" class="bg-amber-600 text-white rounded px-3 text-sm">Suplovanie</button>
-</div>
-</div>`;
+function escapeHtml(value=""){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
-let action="";
-if(!started&&!finished){
-action=`<button data-start="${w.id}" class="mt-3 bg-emerald-600 text-white rounded-lg px-4 py-2 text-sm">▶ Spustiť venčenie</button>`;
-}else if(started&&!finished){
-action=`<button data-finish="${w.id}" class="mt-3 bg-red-600 text-white rounded-lg px-4 py-2 text-sm">Ukončiť venčenie</button>`;
+
+function namesForUser(){
+  const email=(currentUser?.email||"").toLowerCase();
+  let names=[];
+
+  Object.values(identities).forEach(rule=>{
+    if(rule?.emailMatch && email.includes(String(rule.emailMatch).toLowerCase())){
+      names=names.concat(Array.isArray(rule.mappedNames)?rule.mappedNames:[]);
+    }
+  });
+
+  if(!names.length&&profile.username)names.push(profile.username);
+  if(!names.length&&profile.name)names.push(profile.name);
+  if(!names.length&&email)names.push(email.split("@")[0]);
+
+  return [...new Set(names.map(x=>String(x).trim().toLowerCase()).filter(Boolean))];
 }
-return `<article class="border rounded-xl p-4 bg-gray-50">
-<div class="flex justify-between gap-2">
-<div>
-<p class="text-xs text-indigo-600 font-bold">${escapeHtml(formatDate(w.dateTime))}</p>
-<p class="font-bold text-lg">🐕 ${escapeHtml(w.dog||"Pes")}</p>
-<p class="text-sm text-gray-600">${escapeHtml(w.city||"Obec neuvedená")} · Venčí: ${escapeHtml(w.person||"")}</p>
-</div>
-${w.status==="substituted"?'<span class="text-xs text-emerald-700 font-bold">SUPLOVANIE</span>':""}
-</div>
-${status}${substitute}${action}
-</article>`;
+
+function isMine(walk){
+  const names=namesForUser();
+  const person=String(walk.person||"").toLowerCase();
+  const substitute=String(walk.substitute||"").toLowerCase();
+
+  if(walk.status==="substituted"){
+    return names.some(n=>substitute.includes(n));
+  }
+  return names.some(n=>person.includes(n));
 }
+
+function formatDate(value){
+  if(!value)return "Dátum neuvedený";
+  const d=new Date(value);
+  if(Number.isNaN(d.getTime()))return escapeHtml(value);
+  return d.toLocaleString("sk-SK",{
+    day:"2-digit",month:"2-digit",year:"numeric",
+    hour:"2-digit",minute:"2-digit"
+  });
+}
+
+function duration(start,end=Date.now()){
+  const minutes=Math.max(0,Math.floor((Number(end)-Number(start))/60000));
+  return `${Math.floor(minutes/60)} h ${minutes%60} min`;
+}
+
+function getWalkDate(w){
+  return String(w.dateTime||"").substring(0,10);
+}
+
+function getSortedWalks(){
+  return Object.entries(walks)
+    .map(([id,w])=>({id,...w}))
+    .sort((a,b)=>String(a.dateTime||"").localeCompare(String(b.dateTime||"")));
+}
+
+function fillCities(){
+  const select=$("cityFilter");
+  const previous=select.value;
+  const cities=[...new Set(
+    getSortedWalks().filter(isMine).map(w=>w.city).filter(Boolean)
+  )].sort();
+
+  select.innerHTML='<option value="">Všetky obce</option>'+
+    cities.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+  if(cities.includes(previous)){
+    select.value=previous;
+  }else if(profile.city&&cities.includes(profile.city)){
+    select.value=profile.city;
+  }
+}
+
+function walkCard(w){
+  const started=!!w.startedAt;
+  const finished=!!w.finishedAt;
+
+  let status="";
+  if(finished){
+    status=`<div class="mt-2 text-green-700 text-sm font-semibold">
+      ✓ Ukončené · Trvanie: ${duration(w.startedAt,w.finishedAt)}
+    </div>`;
+  }else if(started){
+    status=`<div class="mt-2 text-emerald-700 text-sm font-semibold">
+      🟢 Venčenie prebieha ·
+      <span data-timer="${Number(w.startedAt)}">${duration(w.startedAt)}</span>
+    </div>`;
+  }else{
+    status='<div class="mt-2 text-gray-500 text-sm">Čaká na začiatok venčenia</div>';
+  }
+
+  let substitute="";
+  if(w.status==="substituted"){
+    substitute=`<p class="mt-2 text-sm text-emerald-700">
+      🤝 Supluješ za: ${escapeHtml(w.person||"")}
+    </p>`;
+  }else if(!finished){
+    substitute=`
+      <div class="mt-3 border-t pt-3">
+        <label class="text-xs font-semibold" for="sub-${escapeHtml(w.id)}">
+          Nemôžeš ísť? Meno náhradníka:
+        </label>
+        <div class="flex gap-2 mt-1">
+          <input id="sub-${escapeHtml(w.id)}"
+            class="min-w-0 flex-1 border rounded p-2 text-sm"
+            placeholder="Meno náhradníka">
+          <button data-sub="${escapeHtml(w.id)}"
+            class="bg-amber-600 text-white rounded px-3 text-sm">
+            Suplovanie
+          </button>
+        </div>
+      </div>`;
+  }
+
+  let action="";
+  if(!started&&!finished){
+    action=`<button data-start="${escapeHtml(w.id)}"
+      class="mt-3 bg-emerald-600 text-white rounded-lg px-4 py-2 text-sm">
+      ▶ Spustiť venčenie
+    </button>`;
+  }else if(started&&!finished){
+    action=`<button data-finish="${escapeHtml(w.id)}"
+      class="mt-3 bg-red-600 text-white rounded-lg px-4 py-2 text-sm">
+      Ukončiť venčenie
+    </button>`;
+  }
+
+  return `<article class="border rounded-xl p-4 bg-gray-50">
+    <div class="flex justify-between gap-2">
+      <div>
+        <p class="text-xs text-indigo-600 font-bold">${escapeHtml(formatDate(w.dateTime))}</p>
+        <p class="font-bold text-lg">🐕 ${escapeHtml(w.dog||"Pes")}</p>
+        <p class="text-sm text-gray-600">
+          ${escapeHtml(w.city||"Obec neuvedená")} · Venčí: ${escapeHtml(w.person||"")}
+        </p>
+      </div>
+      ${w.status==="substituted"
+        ?'<span class="text-xs text-emerald-700 font-bold">SUPLOVANIE</span>'
+        :""}
+    </div>
+    ${status}${substitute}${action}
+  </article>`;
+}
+
 function renderList(target,date,onlyMine=true){
-const list=$(target);
-const city=$("cityFilter").value;
-const filtered=getSortedWalks().filter(w=>
-getWalkDate(w)===date&&(!onlyMine||isMine(w))&&(!city||w.city===city)
-);
-if(!filtered.length){
-list.innerHTML='<p class="text-center text-gray-500 py-4">Na tento deň nemáš priradené žiadne venčenia.</p>';
-return;
+  const list=$(target);
+  const city=$("cityFilter").value;
+
+  const filtered=getSortedWalks().filter(w=>
+    getWalkDate(w)===date &&
+    (!onlyMine||isMine(w)) &&
+    (!city||w.city===city)
+  );
+
+  if(!filtered.length){
+    list.innerHTML='<p class="text-center text-gray-500 py-4">Na tento deň nemáš priradené žiadne venčenia.</p>';
+    return;
+  }
+
+  list.innerHTML=filtered.map(walkCard).join("");
 }
-list.innerHTML=filtered.map(walkCard).join("");
-}
+
 function render(){
-fillCities();
-renderList("myWalksList",dateInput.value);
+  if(!currentUser)return;
+  fillCities();
+  renderList("myWalksList",dateInput.value);
 }
+
 async function startWalk(id){
-const w=walks[id];
-if(!w||!isMine(w))throw new Error("Toto venčenie nie je priradené tvojmu účtu.");
-if(w.finishedAt)throw new Error("Toto venčenie už bolo ukončené.");
-if(w.startedAt)throw new Error("Venčenie už prebieha.");
-await update(ref(db,"walks/"+id),{startedAt:Date.now(),startedBy:currentUser.uid});
+  const w=walks[id];
+
+  if(!w||!isMine(w)){
+    throw new Error("Toto venčenie nie je priradené tvojmu účtu.");
+  }
+  if(w.finishedAt)throw new Error("Toto venčenie už bolo ukončené.");
+  if(w.startedAt)throw new Error("Venčenie už prebieha.");
+
+  await update(ref(db,"walks/"+id),{
+    startedAt:Date.now(),
+    startedBy:currentUser.uid
+  });
 }
+
 async function finishWalk(id){
-const w=walks[id];
-if(!w||!isMine(w))throw new Error("Toto venčenie nie je priradené tvojmu účtu.");
-if(!w.startedAt)throw new Error("Venčenie ešte nebolo spustené.");
-if(w.finishedAt)throw new Error("Venčenie už bolo ukončené.");
-await update(ref(db,"walks/"+id),{finishedAt:Date.now(),finishedBy:currentUser.uid});
+  const w=walks[id];
+
+  if(!w||!isMine(w)){
+    throw new Error("Toto venčenie nie je priradené tvojmu účtu.");
+  }
+  if(!w.startedAt)throw new Error("Venčenie ešte nebolo spustené.");
+  if(w.finishedAt)throw new Error("Venčenie už bolo ukončené.");
+
+  await update(ref(db,"walks/"+id),{
+    finishedAt:Date.now(),
+    finishedBy:currentUser.uid
+  });
 }
+
 async function scanCode(code){
-const entry=Object.entries(walks).find(([id,w])=>w.walkCode===code);
-if(!entry)throw new Error("Tento kód nepatrí k žiadnemu venčeniu.");
-await startWalk(entry[0]);
-$("scanMessage").textContent="Venčenie bolo spustené.";
-$("scanMessage").className="text-sm text-center text-green-700";
-if(scanner&&scannerRunning){await scanner.stop();scannerRunning=false;$("reader").innerHTML="";}
+  code=String(code||"").trim();
+
+  const entry=Object.entries(walks).find(([id,w])=>
+    String(w.walkCode||"").trim()===code
+  );
+
+  if(!entry)throw new Error("Tento kód nepatrí k žiadnemu venčeniu.");
+
+  await startWalk(entry[0]);
+
+  $("scanMessage").textContent="Venčenie bolo spustené.";
+  $("scanMessage").className="text-sm text-center text-green-700";
+
+  if(scanner&&scannerRunning){
+    await scanner.stop();
+    scannerRunning=false;
+    $("reader").innerHTML="";
+  }
 }
+
 $("scanBtn").addEventListener("click",async()=>{
-if(scannerRunning)return;
-if(!window.Html5Qrcode){$("scanMessage").textContent="Skener sa nepodarilo načítať.";return;}
-scanner=new Html5Qrcode("reader");
-try{
-await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},scanCode,()=>{});
-scannerRunning=true;
-$("scanMessage").textContent="Namier kameru na QR kód venčenia.";
-}catch(e){$("scanMessage").textContent="Kamera nie je dostupná. Skontroluj povolenie kamery a HTTPS.";}
+  if(scannerRunning)return;
+
+  if(!window.Html5Qrcode){
+    $("scanMessage").textContent="Skener sa nepodarilo načítať.";
+    return;
+  }
+
+  scanner=new Html5Qrcode("reader");
+
+  try{
+    await scanner.start(
+      {facingMode:"environment"},
+      {fps:10,qrbox:{width:230,height:230}},
+      async decodedText=>{
+        try{
+          await scanCode(decodedText);
+        }catch(err){
+          $("scanMessage").textContent=err.message;
+          $("scanMessage").className="text-sm text-center text-red-600";
+        }
+      },
+      ()=>{}
+    );
+
+    scannerRunning=true;
+    $("scanMessage").textContent="Namier kameru na QR kód venčenia.";
+  }catch(e){
+    $("scanMessage").textContent="Kamera nie je dostupná. Skontroluj povolenie kamery a HTTPS.";
+    $("scanMessage").className="text-sm text-center text-red-600";
+  }
 });
+
 $("myWalksList").addEventListener("click",async e=>{
-const start=e.target.closest("[data-start]");
-const finish=e.target.closest("[data-finish]");
-const sub=e.target.closest("[data-sub]");
-try{
-if(start)await startWalk(start.dataset.start);
-if(finish)await finishWalk(finish.dataset.finish);
-if(sub){
-const id=sub.dataset.sub;
-const name=$("sub-"+id).value.trim();
-if(!name)throw new Error("Zadaj meno náhradníka.");
-await update(ref(db,"walks/"+id),{status:"substituted",substitute:name});
-}
-}catch(err){alert(err.message);}
+  const start=e.target.closest("[data-start]");
+  const finish=e.target.closest("[data-finish]");
+  const sub=e.target.closest("[data-sub]");
+
+  try{
+    if(start){
+      await startWalk(start.dataset.start);
+    }
+
+    if(finish){
+      await finishWalk(finish.dataset.finish);
+    }
+
+    if(sub){
+      const id=sub.dataset.sub;
+      const name=$("sub-"+id).value.trim();
+
+      if(!name)throw new Error("Zadaj meno náhradníka.");
+
+      const w=walks[id];
+      if(!w||!isMine(w))throw new Error("Toto venčenie nie je priradené tvojmu účtu.");
+      if(w.startedAt||w.finishedAt)throw new Error("Suplovanie už nie je možné zmeniť.");
+
+      await update(ref(db,"walks/"+id),{
+        status:"substituted",
+        substitute:name
+      });
+
+      alert("Žiadosť o suplovanie bola uložená.");
+    }
+  }catch(err){
+    alert(err.message||"Nastala chyba.");
+  }
 });
-$("todayBtn").onclick=()=>{dateInput.value=dateString();render();};
+
+$("todayBtn").onclick=()=>{
+  dateInput.value=dateString();
+  render();
+};
+
 dateInput.onchange=render;
 $("cityFilter").onchange=render;
+
 $("tomorrowBtn").onclick=()=>{
-const d=new Date(dateInput.value+"T12:00:00");
-d.setDate(d.getDate()+1);
-$("tomorrowList").classList.toggle("hidden");
-renderList("tomorrowList",dateString(d));
+  const d=new Date(dateInput.value+"T12:00:00");
+  d.setDate(d.getDate()+1);
+
+  $("tomorrowList").classList.toggle("hidden");
+
+  if(!$("tomorrowList").classList.contains("hidden")){
+    renderList("tomorrowList",dateString(d));
+    $("tomorrowBtn").textContent="Skryť";
+  }else{
+    $("tomorrowBtn").textContent="Zobraziť";
+  }
 };
-$("logoutBtn").onclick=async()=>{await signOut(auth);location.href="login.html";};
+
+$("logoutBtn").onclick=async()=>{
+  try{
+    if(scanner&&scannerRunning){
+      await scanner.stop();
+      scannerRunning=false;
+    }
+    await signOut(auth);
+    location.href="login.html";
+  }catch(err){
+    alert(err.message);
+  }
+};
 
 onAuthStateChanged(auth,async user=>{
-if(!user){location.href="login.html";return;}
-currentUser=user;
-$("userDisplay").textContent="Prihlásený: "+user.email;
-const snap=await get(ref(db,"users/"+user.uid));
-profile=snap.val()||{};
-$("mappedNameDisplay").textContent="Meno: "+(profile.name||profile.username||"");
-dateInput.value=dateString();
-onValue(ref(db,"identities"),s=>{identities=s.val()||{};$("mappedNameDisplay").textContent="Meno: "+namesForUser().join(", ");render();});
-onValue(ref(db,"walks"),s=>{walks=s.val()||{};render();});
+  if(!user){
+    location.href="login.html";
+    return;
+  }
+
+  currentUser=user;
+  $("userDisplay").textContent="Prihlásený: "+user.email;
+
+  try{
+    const snap=await get(ref(db,"users/"+user.uid));
+    profile=snap.val()||{};
+
+    $("mappedNameDisplay").textContent=
+      "Meno: "+(profile.name||profile.username||"");
+
+    dateInput.value=dateString();
+
+    onValue(ref(db,"identities"),s=>{
+      identities=s.val()||{};
+      identitiesLoaded=true;
+      $("mappedNameDisplay").textContent="Meno: "+namesForUser().join(", ");
+      render();
+    },err=>{
+      console.error(err);
+      $("scanMessage").textContent="Nepodarilo sa načítať identifikáciu používateľa.";
+    });
+
+    onValue(ref(db,"walks"),s=>{
+      walks=s.val()||{};
+      walksLoaded=true;
+      render();
+    },err=>{
+      console.error(err);
+      $("myWalksList").innerHTML=
+        '<p class="text-red-600 text-center">Nepodarilo sa načítať rozpis. Skontroluj pripojenie a oprávnenia Firebase.</p>';
+    });
+
+  }catch(err){
+    console.error(err);
+    $("myWalksList").innerHTML=
+      '<p class="text-red-600 text-center">Nepodarilo sa načítať používateľský profil. Skontroluj Firebase pravidlá.</p>';
+  }
 });
 
 setInterval(()=>{
-document.querySelectorAll("[data-timer]").forEach(el=>{
-el.textContent=duration(Number(el.dataset.timer));
-});
+  document.querySelectorAll("[data-timer]").forEach(el=>{
+    el.textContent=duration(Number(el.dataset.timer));
+  });
 },1000);
 </script>
 </body>
