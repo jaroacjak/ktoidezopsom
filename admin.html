@@ -1,307 +1,409 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - Kto ide so psom</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administrácia – Kto ide so psom?</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body{background:#f3f4f6}
+.card{background:white;border-radius:14px;padding:18px;border:1px solid #e5e7eb;box-shadow:0 2px 8px #0000000a}
+input,select{width:100%;border:1px solid #d1d5db;border-radius:7px;padding:9px}
+label{font-size:13px;font-weight:600;color:#374151}
+</style>
 </head>
-<body class="bg-gray-100 min-h-screen p-6">
-    <div class="max-w-xl mx-auto space-y-6">
-        
-        <!-- KARTA 1: Pridanie venčenia -->
-        <div class="bg-white rounded-xl shadow-md overflow-hidden p-6">
-            <h1 class="text-2xl font-bold text-gray-800 mb-6">🐾 Admin: Správa venčení</h1>
-            
-            <form id="dogForm" class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Dátum a čas venčenia</label>
-                    <input type="datetime-local" id="dateTime" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm border p-2 focus:ring-indigo-500 focus:border-indigo-500">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Meno venčiara (Kto?)</label>
-                    <input type="text" id="personName" placeholder="napr. Jarko / Andrej Ačjak" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm border p-2 focus:ring-indigo-500 focus:border-indigo-500">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">Meno psa (So psom?)</label>
-                    <input type="text" id="dogName" placeholder="napr. Rex" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm border p-2 focus:ring-indigo-500 focus:border-indigo-500">
-                </div>
-                <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-indigo-700 transition">
-                    Pridať záznam venčenia
-                </button>
-            </form>
+<body class="min-h-screen p-4 sm:p-6">
+<div class="max-w-4xl mx-auto space-y-5">
 
-            <div id="statusMessage" class="mt-2 text-center text-sm font-medium"></div>
-        </div>
+<header class="card flex justify-between items-center gap-3">
+<div>
+<h1 class="text-2xl font-bold text-indigo-700">🐕 Kto ide so psom?</h1>
+<p class="text-sm text-gray-500">Administrácia rozpisu venčení</p>
+<p id="adminDisplay" class="text-xs text-indigo-600 mt-1"></p>
+</div>
+<button id="logoutBtn" class="bg-red-500 text-white rounded-lg px-3 py-2 text-sm">Odhlásiť</button>
+</header>
 
-        <!-- KARTA 2: Správa identifikácie (Mapovanie Email -> Meno) -->
-        <div class="bg-white rounded-xl shadow-md overflow-hidden p-6 border-2 border-indigo-100">
-            <h2 class="text-xl font-bold text-gray-800 mb-2 flex items-center gap-2">
-                <span>🆔 Nastavenie identifikácie venčiarov</span>
-            </h2>
-            <p class="text-xs text-gray-500 mb-4">Priraď e-mailové adresy alebo ich časti k menám, ktoré zadávaš do rozpisu venčení.</p>
+<section class="card">
+<h2 class="text-xl font-bold mb-4">➕ Pridať venčenie alebo rozpis</h2>
+<form id="walkForm" class="grid sm:grid-cols-2 gap-3">
+<div>
+<label>Mesto alebo obec</label>
+<input id="city" required placeholder="Napr. Handlová">
+</div>
+<div>
+<label>Meno venčiara</label>
+<input id="person" required placeholder="Meno a priezvisko">
+</div>
+<div>
+<label>Meno psa</label>
+<input id="dog" required placeholder="Napr. Rex">
+</div>
+<div>
+<label>Čas venčenia</label>
+<input id="time" type="time" value="17:30" required>
+</div>
+<div>
+<label>Začiatok rozpisu</label>
+<input id="startDate" type="date" required>
+</div>
+<div>
+<label>Koniec rozpisu (nepovinné)</label>
+<input id="endDate" type="date">
+</div>
+<div class="sm:col-span-2">
+<p class="text-xs text-gray-500">Ak necháš koniec prázdny, vytvorí sa jedno venčenie. Ak vyberieš koniec, vytvorí sa venčenie každý deň v zadanom období.</p>
+</div>
+<div class="sm:col-span-2">
+<button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg p-3 font-semibold">Vytvoriť rozpis</button>
+</div>
+</form>
+<p id="formMessage" class="text-sm mt-3"></p>
+</section>
 
-            <form id="identityForm" class="space-y-3 mb-6 bg-indigo-50 p-3.5 rounded-lg border border-indigo-100">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700">E-mail (alebo časť e-mailu)</label>
-                    <input type="text" id="identEmail" placeholder="napr. andrej@gmail.com alebo acjak" required class="mt-1 block w-full text-xs rounded-md border-gray-300 border p-2">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700">Meno/Mená v databáze (oddelené čiarkou)</label>
-                    <input type="text" id="identNames" placeholder="napr. Andrej, Andrej Ačjak" required class="mt-1 block w-full text-xs rounded-md border-gray-300 border p-2">
-                </div>
-                <button type="submit" class="w-full bg-indigo-800 text-white font-medium py-1.5 text-xs rounded-md hover:bg-indigo-900 transition">
-                    Uložiť / Upraviť identifikáciu
-                </button>
-            </form>
+<section class="card">
+<h2 class="text-xl font-bold mb-3">🔑 Spustiť venčenie podľa kódu</h2>
+<p class="text-sm text-gray-500 mb-3">Ak venčiar nemá QR kód, môžeš zadať jeho kód a spustiť čas za neho.</p>
+<div class="flex gap-2">
+<input id="manualCode" placeholder="Zadaj kód venčenia">
+<button id="manualStart" class="bg-emerald-600 text-white rounded-lg px-4 text-sm whitespace-nowrap">Spustiť</button>
+</div>
+<p id="manualMessage" class="text-sm mt-2"></p>
+</section>
 
-            <!-- Zoznam existujúcich identifikácií -->
-            <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">Uložené pravidlá identifikácie:</h3>
-            <div id="identitiesList" class="space-y-2">
-                <p class="text-gray-500 text-xs">Načítavam pravidlá...</p>
-            </div>
-        </div>
+<section class="card">
+<h2 class="text-xl font-bold mb-3">🆔 Identifikácia venčiarov</h2>
+<p class="text-xs text-gray-500 mb-3">Priraď e-mail alebo jeho časť k menu v rozvrhu. Môžeš zadať viac mien oddelených čiarkou.</p>
+<form id="identityForm" class="space-y-3">
+<div>
+<label>E-mail alebo jeho časť</label>
+<input id="identEmail" required placeholder="napr. andrej@gmail.com">
+</div>
+<div>
+<label>Mená v rozvrhu</label>
+<input id="identNames" required placeholder="Andrej, Andrej Ačjak">
+</div>
+<button class="bg-indigo-700 text-white rounded-lg px-4 py-2 text-sm">Uložiť identifikáciu</button>
+</form>
+<div id="identitiesList" class="mt-4 space-y-2"></div>
+</section>
 
-        <!-- KARTA 3: Zoznam naplánovaných venčení -->
-        <div class="bg-white rounded-xl shadow-md overflow-hidden p-6">
-            <h2 class="text-xl font-semibold text-gray-800 mb-4">Aktuálny rozpis (Oprava a Úpravy Adminom)</h2>
-            <div id="adminWalksList" class="space-y-4">
-                <p class="text-gray-500 text-sm">Načítavam dáta...</p>
-            </div>
-        </div>
+<section class="card">
+<div class="flex flex-wrap justify-between gap-2 items-center mb-3">
+<h2 class="text-xl font-bold">📋 Všetky venčenia</h2>
+<select id="cityFilter" class="max-w-xs">
+<option value="">Všetky obce</option>
+</select>
+</div>
+<div id="adminWalksList" class="space-y-3">
+<p class="text-gray-500">Načítavam...</p>
+</div>
+</section>
 
-    </div>
+<section class="card">
+<h2 class="text-xl font-bold mb-3">👥 Používatelia</h2>
+<p class="text-xs text-gray-500 mb-3">Tu môžeš skontrolovať registrovaných používateľov a ich priradené obce.</p>
+<div id="usersList" class="space-y-2"></div>
+</section>
 
-    <!-- Firebase SDK -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, push, onValue, remove, update, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+</div>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBiXQt7bHPI15wp4krGq-GwPz7BfsSvaEE",
-            authDomain: "ktoidezopsom.firebaseapp.com",
-            databaseURL: "https://ktoidezopsom-default-rtdb.firebaseio.com",
-            projectId: "ktoidezopsom",
-            storageBucket: "ktoidezopsom.firebasestorage.app",
-            messagingSenderId: "354613832067",
-            appId: "1:354613832067:web:ddf12b03ed6b4a61d8aeb6",
-            measurementId: "G-Z8YC2L3RK7"
-        };
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {getDatabase,ref,push,onValue,get,set,update,remove} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
+const firebaseConfig={
+apiKey:"AIzaSyBiXQt7bHPI15wp4krGq-WzP7BfsSvaEE",
+authDomain:"ktoidezopsom.firebaseapp.com",
+databaseURL:"https://ktoidezopsom-default-rtdb.firebaseio.com",
+projectId:"ktoidezopsom",
+storageBucket:"ktoidezopsom.firebasestorage.app",
+messagingSenderId:"354613832067",
+appId:"1:354613832067:web:ddf12b03ed6b4a61d8aeb6",
+measurementId:"G-Z8YC2L3RK7"
+};
 
-        const form = document.getElementById('dogForm');
-        const identityForm = document.getElementById('identityForm');
-        const statusMessage = document.getElementById('statusMessage');
-        const walksList = document.getElementById('adminWalksList');
-        const identitiesList = document.getElementById('identitiesList');
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
 
-        // Pridanie nového záznamu venčenia
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const dateTime = document.getElementById('dateTime').value;
-            const person = document.getElementById('personName').value;
-            const dog = document.getElementById('dogName').value;
+let currentUser=null;
+let walks={};
+let users={};
+let identities={};
+const $=id=>document.getElementById(id);
 
-            push(ref(db, 'walks'), {
-                dateTime: dateTime,
-                person: person,
-                dog: dog,
-                status: 'ok',
-                substitute: '',
-                lateTime: '',
-                createdAt: Date.now()
-            }).then(() => {
-                statusMessage.textContent = "Záznam úspešne pridaný!";
-                statusMessage.className = "mt-2 text-center text-sm font-medium text-green-600";
-                form.reset();
-                setTimeout(() => statusMessage.textContent = "", 3000);
-            }).catch((error) => {
-                statusMessage.textContent = "Chyba: " + error.message;
-                statusMessage.className = "mt-2 text-center text-sm font-medium text-red-600";
-            });
-        });
+function escapeHtml(value=""){
+return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function localDate(date){
+return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+}
+function duration(start,end=Date.now()){
+const mins=Math.max(0,Math.floor((end-start)/60000));
+return `${Math.floor(mins/60)} h ${mins%60} min`;
+}
+function formatDate(value){
+return new Date(value).toLocaleString("sk-SK",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+function message(id,text,success=false){
+$(id).textContent=text;
+$(id).className="text-sm mt-2 "+(success?"text-green-700":"text-red-600");
+}
+function makeCode(){
+return "PES-"+Math.random().toString(36).slice(2,8).toUpperCase();
+}
 
-        // Uloženie/Úprava identifikácie (mapovania)
-        identityForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const emailKey = document.getElementById('identEmail').value.trim().toLowerCase().replace(/[.#$\[\]]/g, "_");
-            const rawEmail = document.getElementById('identEmail').value.trim().toLowerCase();
-            const namesArray = document.getElementById('identNames').value.split(',').map(n => n.trim().toLowerCase()).filter(n => n.length > 0);
+$("startDate").value=localDate(new Date());
 
-            if (!rawEmail || namesArray.length === 0) {
-                alert("Vyplň e-mail aj aspoň jedno meno.");
-                return;
-            }
+onAuthStateChanged(auth,async user=>{
+if(!user){location.href="login.html";return;}
+currentUser=user;
+try{
+const profileSnap=await get(ref(db,"users/"+user.uid));
+const profile=profileSnap.val();
+if(!profile||profile.role!=="admin"){
+alert("Na túto stránku má prístup iba administrátor.");
+await signOut(auth);
+location.href="login.html";
+return;
+}
+$("adminDisplay").textContent="Administrátor: "+(profile.name||user.email);
+startListeners();
+}catch(e){
+alert("Nepodarilo sa overiť administrátorské oprávnenia: "+e.message);
+location.href="login.html";
+}
+});
 
-            set(ref(db, 'identities/' + emailKey), {
-                emailMatch: rawEmail,
-                mappedNames: namesArray
-            }).then(() => {
-                identityForm.reset();
-            });
-        });
+function startListeners(){
+onValue(ref(db,"walks"),s=>{walks=s.val()||{};renderWalks();fillCities();});
+onValue(ref(db,"users"),s=>{users=s.val()||{};renderUsers();});
+onValue(ref(db,"identities"),s=>{identities=s.val()||{};renderIdentities();});
+}
 
-        // Živé načítanie pravidiel identifikácie
-        onValue(ref(db, 'identities'), (snapshot) => {
-            identitiesList.innerHTML = '';
-            const data = snapshot.val();
-            
-            if (!data) {
-                identitiesList.innerHTML = '<p class="text-gray-400 text-xs">Zatiaľ nie sú pridané žiadne vlastné pravidlá. (Aplikácia používa výchozie pravidlá pre Jarka/Andreja).</p>';
-                return;
-            }
+$("logoutBtn").onclick=async()=>{await signOut(auth);location.href="login.html";};
 
-            Object.keys(data).forEach(key => {
-                const item = data[key];
-                const div = document.createElement('div');
-                div.className = "flex justify-between items-center bg-gray-50 p-2 rounded border text-xs";
-                div.innerHTML = `
-                    <div>
-                        <span class="font-bold text-gray-800">${item.emailMatch}</span>
-                        <span class="text-gray-400 font-normal"> ➔ </span>
-                        <span class="text-indigo-600 font-semibold">${item.mappedNames.join(', ')}</span>
-                    </div>
-                    <button onclick="deleteIdentity('${key}')" class="text-red-500 hover:text-red-700 font-bold px-2 py-0.5">✕</button>
-                `;
-                identitiesList.appendChild(div);
-            });
-        });
+$("walkForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const city=$("city").value.trim();
+const person=$("person").value.trim();
+const dog=$("dog").value.trim();
+const time=$("time").value;
+const start=$("startDate").value;
+const end=$("endDate").value||start;
 
-        window.deleteIdentity = function(key) {
-            if (confirm("Chceš vymazať toto pravidlo identifikácie?")) {
-                remove(ref(db, 'identities/' + key));
-            }
-        }
+if(end<start){message("formMessage","Koniec obdobia nemôže byť pred začiatkom.");return;}
+const startObj=new Date(start+"T12:00:00");
+const endObj=new Date(end+"T12:00:00");
+const days=Math.round((endObj-startObj)/86400000)+1;
+if(days>366){message("formMessage","Jedným rozpisom môžeš vytvoriť najviac 366 dní.");return;}
 
-        // Živé načítavanie venčení
-        onValue(ref(db, 'walks'), (snapshot) => {
-            walksList.innerHTML = '';
-            const data = snapshot.val();
-            if (!data) {
-                walksList.innerHTML = '<p class="text-gray-500 text-sm">Žiadne naplánované venčenia.</p>';
-                return;
-            }
+try{
+const batch={};
+for(let i=0;i<days;i++){
+const d=new Date(startObj);
+d.setDate(d.getDate()+i);
+const date=localDate(d);
+const dateTime=date+"T"+time;
+const newRef=push(ref(db,"walks"));
+batch[newRef.key]={
+dateTime,city,person,dog,
+status:"ok",
+substitute:"",
+lateTime:"",
+walkCode:makeCode(),
+startedAt:null,
+finishedAt:null,
+startedBy:"",
+finishedBy:"",
+createdBy:currentUser.uid,
+createdAt:Date.now()
+};
+}
+await update(ref(db,"walks"),batch);
+message("formMessage",`Rozpis bol vytvorený. Počet venčení: ${days}.`,true);
+$("walkForm").reset();
+$("time").value="17:30";
+$("startDate").value=localDate(new Date());
+}catch(err){message("formMessage","Chyba pri ukladaní: "+err.message);}
+});
 
-            const walksArray = Object.keys(data).map(key => ({
-                id: key,
-                ...data[key]
-            })).sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
+$("identityForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const raw=$("identEmail").value.trim().toLowerCase();
+const key=raw.replace(/[.#$\[\]]/g,"_");
+const names=$("identNames").value.split(",").map(x=>x.trim()).filter(Boolean);
+try{
+await set(ref(db,"identities/"+key),{emailMatch:raw,mappedNames:names});
+$("identityForm").reset();
+}catch(err){alert("Chyba: "+err.message);}
+});
 
-            walksArray.forEach((walk) => {
-                const dateFormatted = new Date(walk.dateTime).toLocaleString('sk-SK', {
-                    weekday: 'short', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
-                });
-                
-                let statusControlHtml = '';
+function renderIdentities(){
+const list=$("identitiesList");
+const entries=Object.entries(identities);
+if(!entries.length){list.innerHTML='<p class="text-sm text-gray-400">Zatiaľ nie sú uložené žiadne identifikácie.</p>';return;}
+list.innerHTML=entries.map(([key,item])=>`
+<div class="flex justify-between items-center gap-2 bg-gray-50 border rounded-lg p-2 text-sm">
+<div><b>${escapeHtml(item.emailMatch)}</b><br><span class="text-indigo-600">${(item.mappedNames||[]).map(escapeHtml).join(", ")}</span></div>
+<button data-delete-identity="${escapeHtml(key)}" class="text-red-600 font-bold">Zmazať</button>
+</div>`).join("");
+}
+$("identitiesList").addEventListener("click",async e=>{
+const btn=e.target.closest("[data-delete-identity]");
+if(btn&&confirm("Vymazať túto identifikáciu?"))await remove(ref(db,"identities/"+btn.dataset.deleteIdentity));
+});
 
-                if (walk.status === 'substituted') {
-                    statusControlHtml = `
-                        <div class="mt-2 pt-2 border-t border-green-200 bg-green-50 p-2.5 rounded flex justify-between items-center">
-                            <span class="text-xs text-green-800 font-medium">✓ Supluje: <b>${walk.substitute}</b> (pôvodne ${walk.person})</span>
-                            <button onclick="adminResetStatus('${walk.id}')" class="text-xs text-red-600 hover:underline font-semibold">Zrušiť / Opraviť suplovanie</button>
-                        </div>
-                    `;
-                } else if (walk.status === 'late') {
-                    statusControlHtml = `
-                        <div class="mt-2 pt-2 border-t border-purple-200 bg-purple-50 p-2.5 rounded flex justify-between items-center">
-                            <span class="text-xs text-purple-800 font-medium">⏰ Príde neskôr: <b>${walk.lateTime}</b></span>
-                            <button onclick="adminResetStatus('${walk.id}')" class="text-xs text-red-600 hover:underline font-semibold">Zrušiť meškanie</button>
-                        </div>
-                    `;
-                } else {
-                    statusControlHtml = `
-                        <div class="mt-2 pt-2 border-t border-gray-100 flex flex-col gap-2">
-                            <div class="flex justify-between items-center">
-                                <span class="text-xs bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded font-medium">Stav: Všetko OK</span>
-                                <div class="flex gap-1">
-                                    <button onclick="toggleBox('${walk.id}', 'sub')" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-800 px-2.5 py-1 rounded transition">Priradiť suplu</button>
-                                    <button onclick="toggleBox('${walk.id}', 'late')" class="text-xs bg-purple-100 hover:bg-purple-200 text-purple-800 px-2.5 py-1 rounded transition">Príde neskôr</button>
-                                </div>
-                            </div>
-                            
-                            <div id="subBox-${walk.id}" class="hidden flex gap-2 items-center mt-1">
-                                <input type="text" id="adminSubInput-${walk.id}" placeholder="Meno suplujúceho (napr. Andrej)" class="text-xs p-1.5 border rounded w-full">
-                                <button onclick="adminSaveSub('${walk.id}')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs px-3 py-1.5 rounded font-medium whitespace-nowrap">Uložiť suplu</button>
-                            </div>
+function fillCities(){
+const select=$("cityFilter");
+const old=select.value;
+const cities=[...new Set(Object.values(walks).map(w=>w.city).filter(Boolean))].sort();
+select.innerHTML='<option value="">Všetky obce</option>'+cities.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+select.value=cities.includes(old)?old:"";
+}
+$("cityFilter").onchange=renderWalks;
 
-                            <div id="lateBox-${walk.id}" class="hidden flex gap-2 items-center mt-1">
-                                <input type="text" id="adminLateInput-${walk.id}" placeholder="Napr. o 15 min / o 17:30" class="text-xs p-1.5 border rounded w-full">
-                                <button onclick="adminSaveLate('${walk.id}')" class="bg-purple-600 hover:bg-purple-700 text-white text-xs px-3 py-1.5 rounded font-medium whitespace-nowrap">Uložiť čas</button>
-                            </div>
-                        </div>
-                    `;
-                }
+function renderWalks(){
+const list=$("adminWalksList");
+const filter=$("cityFilter").value;
+const entries=Object.entries(walks)
+.map(([id,w])=>({id,...w}))
+.filter(w=>!filter||w.city===filter)
+.sort((a,b)=>String(a.dateTime).localeCompare(String(b.dateTime)));
+if(!entries.length){list.innerHTML='<p class="text-gray-500 text-sm">Žiadne naplánované venčenia.</p>';return;}
 
-                const item = document.createElement('div');
-                item.className = "bg-gray-50 p-4 rounded-lg border flex flex-col gap-1";
-                item.innerHTML = `
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <div class="text-xs text-indigo-600 font-semibold">${dateFormatted}</div>
-                            <div class="text-base font-bold text-gray-800">👤 ${walk.person} ➔ 🐕 <span class="text-indigo-700">${walk.dog}</span></div>
-                        </div>
-                        <button onclick="deleteWalk('${walk.id}')" class="bg-red-500 text-white text-xs px-2.5 py-1.5 rounded hover:bg-red-600 transition">Zmazať</button>
-                    </div>
-                    ${statusControlHtml}
-                `;
-                walksList.appendChild(item);
-            });
-        });
+list.innerHTML=entries.map(w=>{
+let state;
+if(w.finishedAt)state=`<p class="text-green-700 text-sm font-semibold">✓ Ukončené · ${duration(w.startedAt,w.finishedAt)}</p>`;
+else if(w.startedAt)state=`<p class="text-emerald-700 text-sm font-semibold">🟢 Prebieha · <span data-timer="${w.startedAt}">${duration(w.startedAt)}</span></p>`;
+else state='<p class="text-gray-500 text-sm">Čaká na začiatok</p>';
 
-        window.deleteWalk = function(id) {
-            if (confirm("Naozaj chceš vymazať tento záznam z databázy?")) {
-                remove(ref(db, 'walks/' + id));
-            }
-        }
+let status=w.status==="substituted"?`<p class="text-emerald-700 text-sm">Supluje: ${escapeHtml(w.substitute)} (za ${escapeHtml(w.person)})</p>`:"";
+if(w.status==="late")status=`<p class="text-purple-700 text-sm">Meškanie: ${escapeHtml(w.lateTime)}</p>`;
 
-        window.toggleBox = function(id, type) {
-            const subBox = document.getElementById(`subBox-${id}`);
-            const lateBox = document.getElementById(`lateBox-${id}`);
-            
-            if (type === 'sub') {
-                subBox.classList.toggle('hidden');
-                lateBox.classList.add('hidden');
-            } else {
-                lateBox.classList.toggle('hidden');
-                subBox.classList.add('hidden');
-            }
-        }
+return `<article class="border rounded-xl p-4 space-y-2">
+<div class="flex justify-between gap-2">
+<div>
+<p class="text-xs text-indigo-600 font-semibold">${escapeHtml(formatDate(w.dateTime))} · ${escapeHtml(w.city||"")}</p>
+<p class="font-bold">👤 ${escapeHtml(w.person)} → 🐕 ${escapeHtml(w.dog)}</p>
+<p class="text-xs text-gray-500">Kód: <b>${escapeHtml(w.walkCode||"Bez kódu")}</b></p>
+</div>
+<button data-delete-walk="${w.id}" class="bg-red-500 text-white rounded px-2 py-1 text-xs h-fit">Zmazať</button>
+</div>
+${state}${status}
+<div class="flex flex-wrap gap-2 pt-2">
+<div id="qr-${w.id}" class="bg-white p-2 rounded border"></div>
+<div class="flex flex-col gap-2">
+${!w.startedAt&&!w.finishedAt?`<button data-start="${w.id}" class="bg-emerald-600 text-white rounded px-3 py-2 text-xs">Spustiť čas</button>`:""}
+${w.startedAt&&!w.finishedAt?`<button data-finish="${w.id}" class="bg-red-600 text-white rounded px-3 py-2 text-xs">Ukončiť čas</button>`:""}
+<button data-reset="${w.id}" class="bg-gray-200 rounded px-3 py-2 text-xs">Vynulovať čas</button>
+<button data-sub="${w.id}" class="bg-amber-100 text-amber-900 rounded px-3 py-2 text-xs">Suplovanie</button>
+<button data-late="${w.id}" class="bg-purple-100 text-purple-900 rounded px-3 py-2 text-xs">Meškanie</button>
+<button data-edit="${w.id}" class="bg-indigo-100 text-indigo-900 rounded px-3 py-2 text-xs">Upraviť</button>
+</div>
+</div>
+</article>`;
+}).join("");
 
-        window.adminSaveSub = function(id) {
-            const name = document.getElementById(`adminSubInput-${id}`).value.trim();
-            if (!name) {
-                alert("Zadaj meno človeka, ktorý má suplovať.");
-                return;
-            }
-            update(ref(db, 'walks/' + id), {
-                status: 'substituted',
-                substitute: name
-            });
-        }
+entries.forEach(w=>{
+const node=$("qr-"+w.id);
+if(node&&w.walkCode&&window.QRCode){
+new QRCode(node,{text:w.walkCode,width:105,height:105});
+}
+});
+}
 
-        window.adminSaveLate = function(id) {
-            const timeVal = document.getElementById(`adminLateInput-${id}`).value.trim();
-            if (!timeVal) {
-                alert("Zadaj čas meškania.");
-                return;
-            }
-            update(ref(db, 'walks/' + id), {
-                status: 'late',
-                lateTime: timeVal
-            });
-        }
+$("adminWalksList").addEventListener("click",async e=>{
+const b=e.target.closest("button");
+if(!b)return;
+const id=b.dataset.start||b.dataset.finish||b.dataset.reset||b.dataset.sub||b.dataset.late||b.dataset.edit||b.dataset.deleteWalk;
+if(!id)return;
+const w=walks[id];
+if(!w)return;
+try{
+if(b.dataset.start){
+if(!confirm("Spustiť čas tohto venčenia?"))return;
+await update(ref(db,"walks/"+id),{startedAt:Date.now(),startedBy:"admin:"+currentUser.uid,finishedAt:null,finishedBy:""});
+}
+if(b.dataset.finish){
+if(!confirm("Ukončiť čas tohto venčenia?"))return;
+await update(ref(db,"walks/"+id),{finishedAt:Date.now(),finishedBy:"admin:"+currentUser.uid});
+}
+if(b.dataset.reset){
+if(!confirm("Naozaj vynulovať čas?"))return;
+await update(ref(db,"walks/"+id),{startedAt:null,finishedAt:null,startedBy:"",finishedBy:""});
+}
+if(b.dataset.sub){
+const name=prompt("Kto bude suplovať?",w.substitute||"");
+if(name===null||!name.trim())return;
+await update(ref(db,"walks/"+id),{status:"substituted",substitute:name.trim()});
+}
+if(b.dataset.late){
+const late=prompt("Aké je meškanie?",w.lateTime||"");
+if(late===null||!late.trim())return;
+await update(ref(db,"walks/"+id),{status:"late",lateTime:late.trim()});
+}
+if(b.dataset.edit){
+const city=prompt("Mesto alebo obec:",w.city||"");
+if(city===null)return;
+const person=prompt("Meno venčiara:",w.person||"");
+if(person===null)return;
+const dog=prompt("Meno psa:",w.dog||"");
+if(dog===null)return;
+const dateTime=prompt("Dátum a čas (RRRR-MM-DDTHH:MM):",w.dateTime||"");
+if(dateTime===null)return;
+await update(ref(db,"walks/"+id),{city:city.trim(),person:person.trim(),dog:dog.trim(),dateTime});
+}
+if(b.dataset.deleteWalk){
+if(confirm("Naozaj zmazať toto venčenie?"))await remove(ref(db,"walks/"+id));
+}
+}catch(err){alert("Operácia sa nepodarila: "+err.message);}
+});
 
-        window.adminResetStatus = function(id) {
-            if (confirm("Chceš zrušiť suplovanie / meškanie a vrátiť záznam do pôvodného stavu?")) {
-                update(ref(db, 'walks/' + id), {
-                    status: 'ok',
-                    substitute: '',
-                    lateTime: ''
-                });
-            }
-        }
-    </script>
+$("manualStart").onclick=async()=>{
+const code=$("manualCode").value.trim();
+if(!code){message("manualMessage","Zadaj kód venčenia.");return;}
+const found=Object.entries(walks).find(([id,w])=>w.walkCode===code);
+if(!found){message("manualMessage","Takýto kód sa nenašiel.");return;}
+const [id,w]=found;
+if(w.startedAt&&!w.finishedAt){message("manualMessage","Venčenie už prebieha.",true);return;}
+if(w.finishedAt){message("manualMessage","Venčenie už bolo ukončené.");return;}
+try{
+await update(ref(db,"walks/"+id),{startedAt:Date.now(),startedBy:"admin:"+currentUser.uid});
+message("manualMessage","Venčenie bolo spustené.",true);
+}catch(err){message("manualMessage",err.message);}
+};
+
+function renderUsers(){
+const list=$("usersList");
+const entries=Object.entries(users);
+if(!entries.length){list.innerHTML='<p class="text-gray-500 text-sm">Žiadni používatelia.</p>';return;}
+list.innerHTML=entries.map(([uid,u])=>`
+<div class="border rounded-lg p-3 text-sm flex justify-between gap-2 items-center">
+<div><b>${escapeHtml(u.name||u.username||"Používateľ")}</b><br>
+<span class="text-gray-500">${escapeHtml(u.email||"")}</span><br>
+<span class="text-indigo-600">Obec: ${escapeHtml(u.city||"Neuvedená")} · Rola: ${escapeHtml(u.role||"user")}</span></div>
+<button data-user-city="${uid}" class="bg-indigo-100 text-indigo-800 rounded px-3 py-2 text-xs">Nastaviť obec</button>
+</div>`).join("");
+}
+$("usersList").addEventListener("click",async e=>{
+const b=e.target.closest("[data-user-city]");
+if(!b)return;
+const uid=b.dataset.userCity;
+const city=prompt("Zadaj mesto alebo obec používateľa:",users[uid]?.city||"");
+if(city===null)return;
+try{await update(ref(db,"users/"+uid),{city:city.trim()});}
+catch(err){alert("Nepodarilo sa uložiť obec: "+err.message);}
+});
+
+setInterval(()=>{
+document.querySelectorAll("[data-timer]").forEach(el=>{
+el.textContent=duration(Number(el.dataset.timer));
+});
+},1000);
+</script>
 </body>
 </html>
