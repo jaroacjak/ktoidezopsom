@@ -1,5 +1,5 @@
 // ======================================================
-// PRIHLÁSENIE
+// PRIHLÁSENIE – POVINNÉ PRIHLÁSENIE A PRIRADENIE
 // ======================================================
 
 const loginForm = document.getElementById("loginForm");
@@ -30,6 +30,7 @@ if (loginForm) {
                 email = foundUser.email;
             }
 
+            // Prihlásenie
             const credential = await signInWithEmailAndPassword(
                 auth,
                 email,
@@ -38,11 +39,32 @@ if (loginForm) {
 
             const user = credential.user;
 
-            const roleSnapshot = await get(
-                ref(db, `users/${user.uid}/role`)
+            // Načítanie profilu
+            const profileSnapshot = await get(
+                ref(db, `users/${user.uid}`)
             );
 
-            if (roleSnapshot.exists() && roleSnapshot.val() === "admin") {
+            if (!profileSnapshot.exists()) {
+                await signOut(auth);
+                showError("Tento účet ešte nemá vytvorený profil. Kontaktujte administrátora.");
+                return;
+            }
+
+            const profile = profileSnapshot.val();
+
+            // Overenie priradenia
+            if (
+                !profile.name ||
+                !profile.username ||
+                !profile.email
+            ) {
+                await signOut(auth);
+                showError("Nemáte dokončené priradenie používateľa. Kontaktujte administrátora.");
+                return;
+            }
+
+            // Presmerovanie podľa roly
+            if (profile.role === "admin") {
                 window.location.href = "admin.html";
             } else {
                 window.location.href = "index.html";
