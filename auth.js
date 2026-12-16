@@ -1,79 +1,63 @@
 // ======================================================
-// PRIHLÁSENIE – POVINNÉ PRIHLÁSENIE A PRIRADENIE
+// OCHRANA STRÁNOK – POVINNÉ PRIHLÁSENIE
 // ======================================================
 
-const loginForm = document.getElementById("loginForm");
+const currentPage = window.location.pathname
+    .split("/")
+    .pop()
+    .toLowerCase();
 
-if (loginForm) {
-    loginForm.addEventListener("submit", async event => {
-        event.preventDefault();
+const protectedPages = ["index.html", "admin.html"];
 
-        const login = document.getElementById("login")?.value.trim() || "";
-        const password = document.getElementById("password")?.value || "";
+if (protectedPages.includes(currentPage)) {
+    onAuthStateChanged(auth, async user => {
 
-        if (!login) return showError("Zadajte používateľské meno alebo e-mail.");
-        if (!password) return showError("Zadajte heslo.");
-
-        setLoading(true);
+        // Bez prihlásenia
+        if (!user) {
+            window.location.replace("login.html");
+            return;
+        }
 
         try {
-            let email = login;
-
-            if (!login.includes("@")) {
-                const foundUser = await findUserByUsername(login);
-
-                if (!foundUser || !foundUser.email) {
-                    showError("Používateľ s týmto menom neexistuje.");
-                    return;
-                }
-
-                email = foundUser.email;
-            }
-
-            // Prihlásenie
-            const credential = await signInWithEmailAndPassword(
-                auth,
-                email,
-                password
-            );
-
-            const user = credential.user;
-
-            // Načítanie profilu
-            const profileSnapshot = await get(
+            // Načítanie profilu používateľa
+            const snapshot = await get(
                 ref(db, `users/${user.uid}`)
             );
 
-            if (!profileSnapshot.exists()) {
+            // Profil neexistuje
+            if (!snapshot.exists()) {
                 await signOut(auth);
-                showError("Tento účet ešte nemá vytvorený profil. Kontaktujte administrátora.");
+                window.location.replace("login.html");
                 return;
             }
 
-            const profile = profileSnapshot.val();
+            const profile = snapshot.val();
 
-            // Overenie priradenia
+            // Kontrola povinných údajov
             if (
                 !profile.name ||
                 !profile.username ||
                 !profile.email
             ) {
                 await signOut(auth);
-                showError("Nemáte dokončené priradenie používateľa. Kontaktujte administrátora.");
+                window.location.replace("login.html");
                 return;
             }
 
-            // Presmerovanie podľa roly
-            if (profile.role === "admin") {
-                window.location.href = "admin.html";
-            } else {
-                window.location.href = "index.html";
+            // Administrácia iba pre admina
+            if (
+                currentPage === "admin.html" &&
+                profile.role !== "admin"
+            ) {
+                window.location.replace("index.html");
+                return;
             }
 
         } catch (error) {
-            showError(firebaseError(error));
-        } finally {
-            setLoading(false);
+            console.error("Chyba overenia:", error);
+
+            await signOut(auth);
+            window.location.replace("login.html");
         }
     });
 }
