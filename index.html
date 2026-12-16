@@ -614,11 +614,7 @@ onAuthStateChanged(auth, async user => {
       return;
     }
 
-    // Bežný používateľ nesmie mať administrátorskú stránku.
-    if (profile.role === "admin") {
-      window.location.replace("admin.html");
-      return;
-    }
+    // Administrátor aj bežný používateľ zostávajú na index.html.
 
     $("mappedNameDisplay").textContent =
       "Meno: " + (profile.name || profile.username);
